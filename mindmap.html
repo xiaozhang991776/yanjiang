@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>一诺千金 · 思维导图（分张下载）</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Segoe UI","Microsoft YaHei",sans-serif;background:#eef1f6;color:#1e293b;padding:20px}
+  header{max-width:1100px;margin:0 auto 16px;display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+  header h1{font-size:20px}
+  header .sub{font-size:13px;color:#64748b}
+  .toolbar{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+  .toolbar button{border:1px solid #cbd5e1;background:#fff;color:#1e293b;
+    padding:8px 16px;border-radius:8px;font-size:13px;cursor:pointer}
+  .toolbar button:hover{background:#eef2f7}
+  .toolbar button.primary{background:#1e3a5f;color:#fff;border-color:#1e3a5f}
+  .toolbar button.primary:hover{background:#2a4f7f}
+  .scroll{overflow:auto;max-width:1100px;margin:0 auto;background:#fff;border:1px solid #e2e8f0;
+    border-radius:12px;padding:8px}
+  svg{display:block}
+  .hint{max-width:1100px;margin:12px auto 0;font-size:12px;color:#64748b;line-height:1.8}
+  .en-text{cursor:pointer}.en-text:hover{fill:#2563eb}
+  .dl-btn{cursor:pointer}.dl-btn:hover{fill:#2563eb}
+  @media print{.toolbar,.hint{display:none}.scroll{border:none;overflow:visible}}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>一诺千金 · 演讲背诵思维导图</h1>
+    <div class="sub">Decoding an Idiom for My Foreign Friend ｜ 全稿 21 句逐句对照</div>
+  </div>
+  <div class="toolbar">
+    <button class="primary" id="btn-all">下载全部图片（7张）</button>
+    <button id="btn-full">下载整张长图</button>
+    <button id="btn-svg">下载整图 SVG</button>
+    <button id="btn-print">打印</button>
+  </div>
+</header>
+<div class="scroll" id="canvas-box"></div>
+<div class="hint">点「下载全部图片」按分支导出 7 张 PNG（每张适合 A4 打印，浏览器若提示允许多个文件下载请点允许）；也可点整图上每张卡片右上角的「保存此张」单独下载。点图上英文句子可朗读。</div>
+
+<script>
+const BRANCHES = [
+  { title:"① 开场 Greeting", color:"#64748b", sentences:[
+    ["Good morning, everyone.","早上好，各位。"]
+  ]},
+  { title:"② 总起：成语是什么", color:"#4f46e5", sentences:[
+    ["Chinese idioms are a treasure of our culture.","中国成语是我们文化的瑰宝。"],
+    ["Most of them are only four characters long, but each one holds a story from long ago and a lesson for today.","它们大多只有四个字，却各自藏着一个古老的故事和一条今天的道理。"],
+    ["They show us how Chinese people think and how we should live.","它们让我们看到中国人如何思考、该如何生活。"]
+  ]},
+  { title:"③ 点题：一诺千金", color:"#7c3aed", sentences:[
+    ["Today I'd like to share one of them with you, an idiom about promises.","今天我想和大家分享其中一个，一个关于承诺的成语。"],
+    ["It is Yi Nuo Qian Jin (一诺千金).","它就是“一诺千金”。","It is Yi Nuo Qian Jin."],
+    ["It means \"one promise is worth a thousand pieces of gold.\"","意思是“一句承诺，价值千金”。"]
+  ]},
+  { title:"④ 季布的故事 The Story", color:"#d97706", sentences:[
+    ["The story is about Ji Bu, a man who lived over two thousand years ago.","故事讲的是季布，一个生活在两千多年前的人。"],
+    ["He always kept his word: whenever he said \"yes,\" he did it.","他总是说到做到：只要他说了“好”，就一定做到。"],
+    ["So people trusted him more than gold.","所以人们信任他胜过黄金。"],
+    ["People even said that one \"yes\" from him was better than gold.","人们甚至说，他的一句“好”比黄金还珍贵。"]
+  ]},
+  { title:"⑤ 我的故事 My Story（重点背）", color:"#dc2626", sentences:[
+    ["For a long time, I thought this story was only about heroes in old books.","很长一段时间，我以为这个故事只关乎古书里的英雄。"],
+    ["Then, last term, I promised my deskmate I would help her with her English homework after school.","后来，上学期，我答应同桌放学后帮她辅导英语作业。"],
+    ["It was raining that day, and I really wanted to go home.","那天下着雨，我真的很想回家。"],
+    ["But I thought of Ji Bu, and I stayed.","但我想起了季布，于是我留了下来。"],
+    ["That one small \"yes\" taught me what the idiom means to me: trust grows from little things.","那一句小小的“好”让我明白了这个成语对我的意义：信任从小事里长出来。"],
+    ["And when I plan to read for twenty minutes a day, I do it even when no one is watching.","而当我计划每天读二十分钟书，哪怕没人看着，我也会做到。"],
+    ["So this idiom is not just about a man from long ago — it is about me, every day.","所以这个成语不只是关于一个古人，它关乎每一天的我自己。"]
+  ]},
+  { title:"⑥ 结尾 Ending", color:"#059669", sentences:[
+    ["So we do not need gold to be rich.","所以，我们不需要黄金才算富有。"],
+    ["When people trust us, we already have something precious.","当有人信任我们，我们已经拥有了珍贵的东西。"],
+    ["Let us start today: speak carefully, and keep our word.","让我们从今天开始：谨慎许诺，说到做到。"]
+  ]},
+  { title:"★ 背诵提示", color:"#d4a017", tips:[
+    "记忆链：总起 → 点题 → 季布 → 我的故事 → 感悟 → 结尾",
+    "先背第⑤段（真实经历最好记），再背开场和结尾",
+    "看英文原句脱稿复述，卡住再看中文提示",
+    "忘词不要停，换自己的话把意思说过去",
+    "睡前默背一遍，早上再默一遍"
+  ]}
+];
+const SHORT = ["01_开场","02_总起","03_点题","04_季布故事","05_我的故事","06_结尾","07_背诵提示"];
+
+/* ===== 布局常量 ===== */
+const FONT = "Segoe UI, Microsoft YaHei, sans-serif";
+const PAD = 28, HEADER_H = 86;
+const ROOT_W = 190, ROOT_X = PAD, LINK_W = 80;
+const CARD_W = 640, CARD_X = ROOT_X + ROOT_W + LINK_W;
+const CARD_PAD = 16, NO_W = 30;
+const EN_SIZE = 15, EN_LH = 23, ZH_SIZE = 13, ZH_LH = 20;
+const SENT_GAP = 12, HEAD_H = 44, BRANCH_GAP = 22;
+const TEXT_W = CARD_W - CARD_PAD * 2 - NO_W - 14;
+
+const measureCtx = document.createElement("canvas").getContext("2d");
+function wrapText(text, maxWidth, font){
+  measureCtx.font = font;
+  const lines = []; let line = "";
+  for(const token of text.split(" ")){
+    const trial = line ? line + " " + token : token;
+    if(measureCtx.measureText(trial).width <= maxWidth) line = trial;
+    else{
+      if(line) lines.push(line);
+      if(measureCtx.measureText(token).width > maxWidth){
+        let seg = "";
+        for(const ch of token){
+          if(measureCtx.measureText(seg + ch).width > maxWidth){ lines.push(seg); seg = ch; }
+          else seg += ch;
+        }
+        line = seg;
+      }else line = token;
+    }
+  }
+  if(line) lines.push(line);
+  return lines;
+}
+
+let sentNo = 0;
+const laidOut = BRANCHES.map(b => {
+  const items = [];
+  if(b.sentences){
+    b.sentences.forEach(pair => {
+      sentNo++;
+      const enLines = wrapText(pair[0], TEXT_W, EN_SIZE + "px " + FONT);
+      const zhLines = wrapText(pair[1], TEXT_W, ZH_SIZE + "px " + FONT);
+      items.push({ no: sentNo, pair, enLines, zhLines,
+        h: enLines.length * EN_LH + zhLines.length * ZH_LH + 6 });
+    });
+  }else{
+    b.tips.forEach(t => {
+      const lines = wrapText(t, CARD_W - CARD_PAD * 2 - 24, "13.5px " + FONT);
+      items.push({ tip: true, lines, h: lines.length * 22 + 4 });
+    });
+  }
+  return { b, items,
+    cardH: HEAD_H + items.reduce((s,it)=>s+it.h+SENT_GAP,0) + 16 };
+});
+
+/* ===== SVG 绘制 ===== */
+const NS = "http://www.w3.org/2000/svg";
+function el(tag, attrs, text){
+  const e = document.createElementNS(NS, tag);
+  for(const k in attrs) e.setAttribute(k, attrs[k]);
+  if(text !== undefined) e.textContent = text;
+  return e;
+}
+function addLines(g, lines, x, y, size, lh, fill, cls, anchor){
+  lines.forEach((ln,i) => {
+    const attrs = { x, y: y+i*lh, "font-size": size, fill, "font-family": FONT };
+    if(cls) attrs["class"] = cls;
+    if(anchor) attrs["text-anchor"] = anchor;
+    g.appendChild(el("text", attrs, ln));
+  });
+}
+const synth = window.speechSynthesis;
+function speak(text){
+  if(!synth) return;
+  synth.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "en-US"; u.rate = 0.9;
+  synth.speak(u);
+}
+
+/* indices: 要绘制的分支下标；single=true 时画成单张图（无“保存此张”按钮，避免递归） */
+function makeSVG(indices, single){
+  const selected = indices.map(i => laidOut[i]);
+  const treeH = selected.reduce((s,l)=>s+l.cardH,0) + (selected.length-1)*BRANCH_GAP;
+  const W = CARD_X + CARD_W + PAD;
+  const H = HEADER_H + treeH + PAD*2;
+  const svg = el("svg", { xmlns:NS, width:W, height:H, viewBox:"0 0 "+W+" "+H });
+  svg.appendChild(el("rect", {x:0,y:0,width:W,height:H,fill:"#ffffff"}));
+
+  const title = single && selected.length === 1
+    ? "一诺千金 · " + selected[0].b.title
+    : "一诺千金 · 演讲背诵思维导图";
+  const sub = single
+    ? "Decoding an Idiom for My Foreign Friend ｜ 第 " + (indices[0]+1) + "/7 张 ｜ " + BRANCHES[indices[0]].title
+    : "Decoding an Idiom for My Foreign Friend ｜ 全稿 21 句逐句对照 ｜ 成语 → 季布 → 我的故事 → 感悟 → 结尾";
+  svg.appendChild(el("text", {x:PAD,y:40,"font-size":24,"font-weight":700,fill:"#1e3a5f","font-family":FONT}, title));
+  svg.appendChild(el("text", {x:PAD,y:66,"font-size":13,fill:"#64748b","font-family":FONT}, sub));
+
+  const treeTop = HEADER_H + PAD;
+  const rootCY = treeTop + treeH/2;
+  const rootH = 150, rootY = rootCY - rootH/2;
+  svg.appendChild(el("rect",{x:ROOT_X,y:rootY,width:ROOT_W,height:rootH,rx:16,fill:"#1e3a5f"}));
+  addLines(svg,["一诺千金","演讲背诵地图"],ROOT_X+ROOT_W/2,rootY+48,21,32,"#ffffff",null,"middle");
+  addLines(svg,["Decoding an Idiom","for My Foreign Friend"],ROOT_X+ROOT_W/2,rootY+118,11.5,18,"#b8c7d9",null,"middle");
+
+  let y = treeTop;
+  selected.forEach((L, si) => {
+    const idx = indices[si], b = L.b;
+    const headCY = y + HEAD_H/2;
+    const x0 = ROOT_X + ROOT_W, x1 = CARD_X;
+    const path = "M "+x0+" "+rootCY+" C "+(x0+LINK_W*0.55)+" "+rootCY+", "+
+      (x1-LINK_W*0.45)+" "+headCY+", "+x1+" "+headCY;
+    svg.appendChild(el("path",{d:path,fill:"none",stroke:b.color,"stroke-width":2,opacity:0.55}));
+
+    svg.appendChild(el("rect",{x:CARD_X,y,width:CARD_W,height:L.cardH,rx:12,fill:"#ffffff",stroke:"#e2e8f0"}));
+    svg.appendChild(el("rect",{x:CARD_X,y,width:6,height:HEAD_H,fill:b.color}));
+    svg.appendChild(el("text",{x:CARD_X+CARD_PAD,y:y+28,"font-size":16,"font-weight":600,fill:b.color,"font-family":FONT},b.title));
+    const count = b.sentences ? L.items.length+" 句" : L.items.length+" 条";
+    svg.appendChild(el("text",{x:CARD_X+CARD_W-CARD_PAD-96,y:y+28,"font-size":12,fill:"#94a3b8","text-anchor":"end","font-family":FONT},count));
+    if(!single){
+      const dl = el("text",{x:CARD_X+CARD_W-CARD_PAD,y:y+28,"font-size":12,fill:"#2563eb",
+        "text-anchor":"end","font-family":FONT,"class":"dl-btn"},"保存此张 ↧");
+      const made = makeSVG([idx],true);
+      dl.addEventListener("click",()=>exportPNG(made.svg, made.W, made.H,
+        "一诺千金_思维导图_"+SHORT[idx]+".png"));
+      dl.appendChild(el("title",{},"点击下载这一张图片"));
+      svg.appendChild(dl);
+    }
+    svg.appendChild(el("line",{x1:CARD_X+CARD_PAD,y1:y+HEAD_H,x2:CARD_X+CARD_W-CARD_PAD,y2:y+HEAD_H,stroke:"#eef2f7"}));
+
+    let iy = y + HEAD_H + 14;
+    L.items.forEach(it => {
+      if(it.tip){
+        svg.appendChild(el("text",{x:CARD_X+CARD_PAD,y:iy+12,"font-size":12,fill:"#d4a017","font-family":FONT},"★"));
+        addLines(svg,it.lines,CARD_X+CARD_PAD+22,iy+12,13.5,22,"#334155");
+      }else{
+        svg.appendChild(el("circle",{cx:CARD_X+CARD_PAD+4,cy:iy+7,r:4,fill:b.color}));
+        svg.appendChild(el("text",{x:CARD_X+CARD_PAD+14,y:iy+11,"font-size":11,fill:"#94a3b8","font-family":FONT},it.no));
+        const g = el("g",{});
+        addLines(g,it.enLines,CARD_X+CARD_PAD+NO_W+14,iy+11,EN_SIZE,EN_LH,"#1e293b","en-text");
+        g.addEventListener("click",()=>speak(it.pair[2]||it.pair[0]));
+        g.appendChild(el("title",{},"点击朗读"));
+        svg.appendChild(g);
+        addLines(svg,it.zhLines,CARD_X+CARD_PAD+NO_W+14,iy+11+it.enLines.length*EN_LH+2,ZH_SIZE,ZH_LH,"#64748b");
+      }
+      iy += it.h + SENT_GAP;
+    });
+    y += L.cardH + BRANCH_GAP;
+  });
+  return { svg, W, H };
+}
+
+/* ===== 导出 ===== */
+function serializeSVG(svg){
+  const clone = svg.cloneNode(true);
+  clone.querySelectorAll("title,.dl-btn").forEach(t=>t.remove());
+  clone.setAttribute("xmlns",NS);
+  return new XMLSerializer().serializeToString(clone);
+}
+function download(url,name){
+  const a=document.createElement("a"); a.href=url; a.download=name;
+  document.body.appendChild(a); a.click(); a.remove();
+}
+function exportPNG(svg,W,H,name){
+  const scale = 2;
+  const blob = new Blob([serializeSVG(svg)],{type:"image/svg+xml;charset=utf-8"});
+  const url = URL.createObjectURL(blob);
+  const img = new Image();
+  img.onload = () => {
+    const canvas = document.createElement("canvas");
+    canvas.width = W*scale; canvas.height = H*scale;
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle="#ffffff"; ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.drawImage(img,0,0,canvas.width,canvas.height);
+    URL.revokeObjectURL(url);
+    canvas.toBlob(png=>{
+      const u=URL.createObjectURL(png); download(u,name);
+      setTimeout(()=>URL.revokeObjectURL(u),8000);
+    },"image/png");
+  };
+  img.onerror = () => alert("图片生成失败，可改用整图 SVG。");
+  img.src = url;
+}
+function sleep(ms){ return new Promise(r=>setTimeout(r,ms)); }
+
+const full = makeSVG(laidOut.map((_,i)=>i), false);
+document.getElementById("canvas-box").appendChild(full.svg);
+
+document.getElementById("btn-full").onclick = () =>
+  exportPNG(full.svg, full.W, full.H, "一诺千金_思维导图_整张.png");
+document.getElementById("btn-svg").onclick = () => {
+  const url = URL.createObjectURL(new Blob([serializeSVG(full.svg)],{type:"image/svg+xml;charset=utf-8"}));
+  download(url,"一诺千金_思维导图_整张.svg");
+  setTimeout(()=>URL.revokeObjectURL(url),8000);
+};
+document.getElementById("btn-print").onclick = () => window.print();
+document.getElementById("btn-all").onclick = async function(){
+  this.disabled = true;
+  for(let i=0;i<laidOut.length;i++){
+    const made = makeSVG([i],true);
+    exportPNG(made.svg, made.W, made.H, "一诺千金_思维导图_"+SHORT[i]+".png");
+    await sleep(500);
+  }
+  this.disabled = false;
+};
+</script>
+</body>
+</html>
