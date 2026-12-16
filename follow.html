@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>一诺千金 · 英语演讲跟读</title>
+<style>
+  :root{
+    --primary:#4f46e5;
+    --primary-dark:#4338ca;
+    --primary-soft:#eef2ff;
+    --ink:#1e293b;
+    --ink-soft:#64748b;
+    --line:#e2e8f0;
+    --bg:#f1f5f9;
+    --card:#ffffff;
+    --gold:#d97706;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    background:linear-gradient(160deg,#f8fafc 0%,#eef2ff 100%);
+    color:var(--ink);
+    line-height:1.6;
+    padding:24px 16px 60px;
+    min-height:100vh;
+  }
+  .app{max-width:860px;margin:0 auto;}
+  header{text-align:center;margin-bottom:22px;}
+  .badge{
+    display:inline-block;font-size:12px;letter-spacing:1px;color:var(--primary);
+    background:var(--primary-soft);padding:5px 14px;border-radius:20px;font-weight:600;margin-bottom:12px;
+  }
+  h1{font-size:26px;font-weight:800;letter-spacing:.5px;}
+  .sub{color:var(--ink-soft);font-size:14px;margin-top:6px;}
+  .sub b{color:var(--gold);}
+
+  .toolbar{
+    background:var(--card);border:1px solid var(--line);border-radius:16px;
+    padding:16px 18px;box-shadow:0 4px 20px rgba(15,23,42,.05);margin-bottom:14px;
+  }
+  .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;}
+  .row + .row{margin-top:14px;padding-top:14px;border-top:1px dashed var(--line);}
+  button{
+    font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;
+    border:1px solid var(--line);background:#fff;color:var(--ink);
+    padding:9px 16px;border-radius:10px;transition:.18s;
+  }
+  button:hover:not(:disabled){border-color:var(--primary);color:var(--primary);background:var(--primary-soft);}
+  button:disabled{opacity:.45;cursor:not-allowed;}
+  button.primary{background:var(--primary);color:#fff;border-color:var(--primary);}
+  button.primary:hover:not(:disabled){background:var(--primary-dark);color:#fff;}
+  button.rec{color:#dc2626;border-color:#fecaca;}
+  button.rec:hover:not(:disabled){background:#fef2f2;color:#dc2626;border-color:#dc2626;}
+  button.rec.on{background:#dc2626;color:#fff;}
+
+  .label{font-size:13px;color:var(--ink-soft);font-weight:600;margin-right:2px;}
+  .seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;}
+  .seg button{border:0;border-radius:0;padding:8px 14px;background:#fff;}
+  .seg button + button{border-left:1px solid var(--line);}
+  .seg button.sel{background:var(--primary);color:#fff;}
+  .seg button.sel:hover{background:var(--primary-dark);color:#fff;}
+
+  .toggle{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink);cursor:pointer;user-select:none;}
+  .toggle input{width:16px;height:16px;accent-color:var(--primary);cursor:pointer;}
+  .hint{font-size:12px;color:var(--ink-soft);margin-left:auto;}
+  .status{font-size:13px;color:var(--primary);font-weight:600;margin-left:6px;min-height:20px;}
+
+  progress{width:100%;height:8px;border-radius:8px;overflow:hidden;appearance:none;border:0;margin-top:2px;}
+  progress::-webkit-progress-bar{background:#e2e8f0;border-radius:8px;}
+  progress::-webkit-progress-value{background:linear-gradient(90deg,#818cf8,#4f46e5);border-radius:8px;transition:width .3s;}
+
+  main{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px 24px;box-shadow:0 4px 20px rgba(15,23,42,.05);}
+  .para{margin-bottom:20px;padding-left:2px;}
+  .para:last-child{margin-bottom:0;}
+  .sent{
+    display:flex;gap:12px;align-items:flex-start;padding:9px 12px;margin:2px 0;
+    border-radius:10px;border-left:3px solid transparent;cursor:pointer;transition:.18s;
+  }
+  .sent:hover{background:#f8fafc;}
+  .sent.active{background:var(--primary-soft);border-left-color:var(--primary);}
+  .num{
+    flex:0 0 24px;height:24px;border-radius:50%;background:#f1f5f9;color:var(--ink-soft);
+    font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:3px;
+  }
+  .sent.active .num{background:var(--primary);color:#fff;}
+  .txt{flex:1;}
+  .en{font-family:Georgia,"Times New Roman",serif;font-size:18px;color:var(--ink);line-height:1.5;}
+  .sent.active .en{font-weight:600;}
+  .zh{font-size:13px;color:var(--ink-soft);margin-top:3px;}
+  body.hide-zh .zh{display:none;}
+  .para-mark{font-size:11px;color:#94a3b8;letter-spacing:1px;margin:14px 0 4px 12px;font-weight:700;}
+
+  audio{display:block;width:100%;margin-top:12px;}
+  .tip{text-align:center;font-size:12px;color:#94a3b8;margin-top:18px;line-height:1.8;}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="badge">21世纪英语演讲大赛 · 初中组</div>
+    <h1>一诺千金 · 演讲稿跟读</h1>
+    <div class="sub">Decoding an Idiom for My Foreign Friend　|　英文正文约 <b>260</b> 词</div>
+  </header>
+
+  <div class="toolbar">
+    <div class="row">
+      <button id="btnPlay" class="primary">▶ 播放全文</button>
+      <button id="btnPause" disabled>⏸ 暂停</button>
+      <button id="btnStop" disabled>⏹ 停止</button>
+      <span class="status" id="status"></span>
+    </div>
+    <div class="row">
+      <span class="label">语速</span>
+      <div class="seg" id="rateSeg">
+        <button data-rate="0.7">慢</button>
+        <button data-rate="0.9" class="sel">正常</button>
+        <button data-rate="1.1">快</button>
+      </div>
+      <label class="toggle"><input type="checkbox" id="followMode"> 跟读模式（每句后留出跟读时间）</label>
+      <label class="toggle"><input type="checkbox" id="showZh" checked> 显示中文</label>
+    </div>
+    <div class="row">
+      <button id="btnRec" class="rec">● 录下我的跟读</button>
+      <audio id="playback" controls style="display:none"></audio>
+      <span class="hint">点任意一句可单独听读 · 建议先听范读，再开跟读模式练习</span>
+    </div>
+    <progress id="prog" value="0" max="1"></progress>
+  </div>
+
+  <main id="script"></main>
+
+  <div class="tip">
+    朗读使用浏览器内置语音，首次使用请确认设备音量开启。<br>
+    录音仅保存在本机浏览器中，不会上传。
+  </div>
+</div>
+
+<script>
+/* ===== 稿件数据（按段落 → 句子，中英对齐）===== */
+/* 每项 [英文, 中文] 或 [英文, 中文, 朗读文本]（第三项可选，用于英文句中含中文时单独指定朗读内容） */
+const PARAGRAPHS = [
+  [
+    ["Good morning, everyone.","早上好，各位。"]
+  ],
+  [
+    ["Chinese idioms are a treasure of our culture.","中国成语是我们文化的瑰宝。"],
+    ["Most of them are only four characters long, but each one holds a story from long ago and a lesson for today.","它们大多只有四个字，却各自藏着一个古老的故事和一条今天的道理。"],
+    ["They show us how Chinese people think and how we should live.","它们让我们看到中国人如何思考、该如何生活。"]
+  ],
+  [
+    ["Today I'd like to share one of them with you, an idiom about promises.","今天我想和大家分享其中一个，一个关于承诺的成语。"]
+  ],
+  [
+    ["It is \"Yi Nuo Qian Jin\" (一诺千金).","它就是“一诺千金”。","It is Yi Nuo Qian Jin."],
+    ["It means \"one promise is worth a thousand pieces of gold.\"","意思是“一句承诺，价值千金”。"],
+    ["The story is about Ji Bu, a man who lived over two thousand years ago.","故事讲的是季布，一个生活在两千多年前的人。"],
+    ["He always kept his word: whenever he said \"yes,\" he did it.","他总是说到做到：只要他说了“好”，就一定做到。"],
+    ["So people trusted him more than gold.","所以人们信任他胜过黄金。"],
+    ["People even said that one \"yes\" from him was better than gold.","人们甚至说，他的一句“好”比黄金还珍贵。"]
+  ],
+  [
+    ["For a long time, I thought this story was only about heroes in old books.","很长一段时间，我以为这个故事只关乎古书里的英雄。"],
+    ["Then, last term, I promised my deskmate I would help her with her English homework after school.","后来，上学期，我答应同桌放学后帮她辅导英语作业。"],
+    ["It was raining that day, and I really wanted to go home.","那天下着雨，我真的很想回家。"],
+    ["But I thought of Ji Bu, and I stayed.","但我想起了季布，于是我留了下来。"],
+    ["That one small \"yes\" taught me what the idiom means to me: trust grows from little things.","那一句小小的“好”让我明白了这个成语对我的意义：信任从小事里长出来。"],
+    ["And when I plan to read for twenty minutes a day, I do it even when no one is watching.","而当我计划每天读二十分钟书，哪怕没人看着，我也会做到。"],
+    ["So this idiom is not just about a man from long ago — it is about me, every day.","所以这个成语不只是关于一个古人，它关乎每一天的我自己。"]
+  ],
+  [
+    ["So we do not need gold to be rich.","所以，我们不需要黄金才算富有。"],
+    ["When people trust us, we already have something precious.","当有人信任我们，我们已经拥有了珍贵的东西。"],
+    ["Let us start today: speak carefully, and keep our word.","让我们从今天开始：谨慎许诺，说到做到。"]
+  ]
+];
+
+const CONFIG = { followGap: 2.5 }; // 跟读停顿秒数
+
+/* ===== 状态 ===== */
+let sentences = [];
+let current = -1;
+let playing = false;
+let continuous = false;
+let rate = 0.9;
+let voice = null;
+let gapTimer = null;
+let recording = false;
+let recorder = null;
+let chunks = [];
+
+const $ = id => document.getElementById(id);
+const synth = window.speechSynthesis;
+
+/* ===== 初始化 ===== */
+function buildScript(){
+  const box = $('script');
+  let i = 0;
+  PARAGRAPHS.forEach((para, pi) => {
+    const pw = document.createElement('div');
+    pw.className = 'para';
+    const mark = document.createElement('div');
+    mark.className = 'para-mark';
+    mark.textContent = '段 ' + (pi + 1);
+    pw.appendChild(mark);
+    para.forEach(pair => {
+      const idx = i++;
+      sentences.push({en: pair[0], zh: pair[1], speak: pair[2] || pair[0]});
+      const row = document.createElement('div');
+      row.className = 'sent';
+      row.dataset.i = idx;
+      row.innerHTML =
+        '<span class="num">' + (idx + 1) + '</span>' +
+        '<div class="txt"><div class="en">' + pair[0] + '</div><div class="zh">' + pair[1] + '</div></div>';
+      row.addEventListener('click', () => speakSingle(idx));
+      pw.appendChild(row);
+    });
+    box.appendChild(pw);
+  });
+  $('prog').max = sentences.length;
+}
+
+function pickVoice(){
+  const voices = synth.getVoices().filter(v => /^en/i.test(v.lang));
+  if(!voices.length) return;
+  voice = voices.find(v => /en-US/i.test(v.lang)) || voices[0];
+}
+if(synth){
+  pickVoice();
+  synth.onvoiceschanged = pickVoice;
+}
+
+/* ===== 朗读逻辑 ===== */
+function setActive(i){
+  document.querySelectorAll('.sent').forEach(el => el.classList.remove('active'));
+  if(i >= 0 && i < sentences.length){
+    const el = document.querySelector('.sent[data-i="' + i + '"]');
+    if(el){
+      el.classList.add('active');
+      el.scrollIntoView({behavior:'smooth', block:'center'});
+    }
+  }
+  $('prog').value = i + 1;
+  $('status').textContent = (i >= 0 ? ('第 ' + (i+1) + ' / ' + sentences.length + ' 句') : '');
+}
+
+function utter(text, onend){
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'en-US';
+  u.rate = rate;
+  u.pitch = 1;
+  if(voice) u.voice = voice;
+  u.onend = onend;
+  synth.speak(u);
+  return u;
+}
+
+function clearGap(){ if(gapTimer){ clearTimeout(gapTimer); gapTimer = null; } }
+
+function playSequence(i){
+  if(!playing || !continuous) return;
+  if(i >= sentences.length){ finish(); return; }
+  current = i;
+  setActive(i);
+  utter(sentences[i].speak, () => {
+    if(!playing || !continuous) return;
+    if($('followMode').checked){
+      let left = CONFIG.followGap;
+      $('status').textContent = '跟读时间 ' + left.toFixed(1) + 's…';
+      const tick = setInterval(() => {
+        left -= 0.1;
+        if(left <= 0){ clearInterval(tick); }
+        else { $('status').textContent = '跟读时间 ' + left.toFixed(1) + 's…'; }
+      }, 100);
+      gapTimer = setTimeout(() => { clearInterval(tick); playSequence(i + 1); }, CONFIG.followGap * 1000);
+    } else {
+      playSequence(i + 1);
+    }
+  });
+}
+
+function playAll(){
+  if(!synth){ $('status').textContent = '当前浏览器不支持语音朗读'; return; }
+  clearGap();
+  synth.cancel();
+  playing = true;
+  continuous = true;
+  $('btnPlay').disabled = true;
+  $('btnPause').disabled = false;
+  $('btnStop').disabled = false;
+  playSequence(0);
+}
+
+function speakSingle(i){
+  if(!synth) return;
+  clearGap();
+  synth.cancel();
+  playing = false;
+  continuous = false;
+  $('btnPlay').disabled = false;
+  $('btnPause').disabled = true;
+  $('btnStop').disabled = false;
+  current = i;
+  setActive(i);
+  utter(sentences[i].speak, () => {
+    $('status').textContent = '第 ' + (i+1) + ' / ' + sentences.length + ' 句（单句）';
+  });
+}
+
+function pause(){
+  if(!playing) return;
+  clearGap();
+  synth.pause();
+  playing = false;
+  $('btnPause').disabled = true;
+  $('btnPlay').disabled = false;
+  $('btnPlay').textContent = '▶ 继续';
+  $('status').textContent = '已暂停';
+  // 继续按钮改为 resume
+  $('btnPlay').onclick = resume;
+}
+
+function resume(){
+  if(synth.paused){
+    synth.resume();
+    playing = true;
+    $('btnPlay').disabled = true;
+    $('btnPause').disabled = false;
+    $('btnPlay').textContent = '▶ 播放全文';
+    $('btnPlay').onclick = playAll;
+    $('status').textContent = '第 ' + (current+1) + ' / ' + sentences.length + ' 句';
+  }
+}
+
+function stop(){
+  clearGap();
+  synth.cancel();
+  playing = false;
+  continuous = false;
+  $('btnPlay').disabled = false;
+  $('btnPlay').textContent = '▶ 播放全文';
+  $('btnPlay').onclick = playAll;
+  $('btnPause').disabled = true;
+  $('btnStop').disabled = true;
+  $('status').textContent = '';
+  setActive(-1);
+  $('prog').value = 0;
+}
+
+function finish(){
+  playing = false;
+  continuous = false;
+  clearGap();
+  $('btnPlay').disabled = false;
+  $('btnPause').disabled = true;
+  $('btnStop').disabled = true;
+  $('status').textContent = '朗读完成 ✓';
+}
+
+/* ===== 录音 ===== */
+async function toggleRecord(){
+  const btn = $('btnRec');
+  if(!recording){
+    try{
+      const stream = await navigator.mediaDevices.getUserMedia({audio:true});
+      recorder = new MediaRecorder(stream);
+      chunks = [];
+      recorder.ondataavailable = e => { if(e.data.size) chunks.push(e.data); };
+      recorder.onstop = () => {
+        const blob = new Blob(chunks, {type: recorder.mimeType || 'audio/webm'});
+        const player = $('playback');
+        player.src = URL.createObjectURL(blob);
+        player.style.display = 'block';
+        stream.getTracks().forEach(t => t.stop());
+      };
+      recorder.start();
+      recording = true;
+      btn.textContent = '■ 停止录音';
+      btn.classList.add('on');
+      $('status').textContent = '正在录音… 跟着读吧';
+    }catch(err){
+      $('status').textContent = '无法使用麦克风，请检查权限';
+    }
+  } else {
+    recorder.stop();
+    recording = false;
+    btn.textContent = '● 录下我的跟读';
+    btn.classList.remove('on');
+    $('status').textContent = '录音完成，点下方播放器回听';
+  }
+}
+
+/* ===== 事件绑定 ===== */
+$('btnPlay').onclick = playAll;
+$('btnPause').onclick = pause;
+$('btnStop').onclick = stop;
+$('btnRec').onclick = toggleRecord;
+$('rateSeg').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if(!b) return;
+  rate = parseFloat(b.dataset.rate);
+  document.querySelectorAll('#rateSeg button').forEach(x => x.classList.remove('sel'));
+  b.classList.add('sel');
+});
+$('showZh').addEventListener('change', e => {
+  document.body.classList.toggle('hide-zh', !e.target.checked);
+});
+
+buildScript();
+</script>
+</body>
+</html>
